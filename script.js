@@ -1409,7 +1409,9 @@ function updateFilterStat() {
 }
 // 没开任何筛选时「反转结果」是无效的，弱化显示避免误解
 function syncRevert() {
-  revert.classList.toggle("muted", !filtmono.active && !filtborder.active);
+  let muted = !filtmono.active && !filtborder.active;
+  revert.classList.toggle("muted", muted);
+  revert.setAttribute("aria-disabled", muted ? "true" : "false");
 }
 // #region 界面控件：工具栏 / 面板 / 右键菜单 / 快捷键
 function panelsOpen() {
@@ -1515,10 +1517,11 @@ function menuRow(label, hint, fn, active) {
   };
   return btn;
 }
-function menuSep() {
-  let sep = newEl("i");
-  sep.className = "sep";
-  return sep;
+function menuGroup(title) {
+  let g = newEl("div");
+  g.className = "menugroup";
+  g.innerText = title;
+  return g;
 }
 // 统一的菜单面板：右键菜单与顶栏下拉共用（同一套圆角/毛玻璃外观）
 function openMenu(x, y, rows, forId) {
@@ -1542,9 +1545,9 @@ function openCtx(x, y) {
     ["size", "按大小"],
   ];
   let themes = [
-    ["auto", "主题：跟随系统"],
-    ["light", "主题：浅色"],
-    ["dark", "主题：深色"],
+    ["auto", "跟随系统"],
+    ["light", "浅色"],
+    ["dark", "深色"],
   ];
   let rows = [
     menuRow("打开文件夹（替换当前图库）", "O", openFolder),
@@ -1552,11 +1555,11 @@ function openCtx(x, y) {
     treebtn.hidden
       ? null
       : menuRow("目录", "D", () => togglePanel(treebar), treebar.classList.contains("show")),
-    menuSep(),
+    menuGroup("排序"),
     ...sorts.map(([key, label]) =>
       menuRow(label, "", () => setSort(key), sortby.value === key)
     ),
-    menuSep(),
+    menuGroup("浏览"),
     menuRow("重排 / 换一批", "R", () => {
       reshuffle();
       reflow();
@@ -1572,7 +1575,7 @@ function openCtx(x, y) {
       loadingAll = 1;
       loadNext();
     }),
-    menuSep(),
+    menuGroup("主题"),
     ...themes.map(([key, label]) =>
       menuRow(label, "", () => setThemeMode(key), themeMode === key)
     ),
@@ -1685,15 +1688,19 @@ async function openFolder() {
 }
 
 // ---- 明暗主题：auto（跟随系统）/ light / dark，选择记在本地 ----
-let themeMode = localStorage.getItem("theme") || "auto";
+let themeMode = "auto";
+try {
+  themeMode = localStorage.getItem("theme") || "auto";
+} catch (e) {}
 function applyTheme(mode) {
   // mode: "auto"（跟系统） | "light" | "dark"
   let dark =
     mode === "dark" ||
     (mode === "auto" && !matchMedia("(prefers-color-scheme: light)").matches);
-  // 切换的那一两帧禁用过渡：否则整屏背景逐帧重绘，毛玻璃面板每帧重算模糊 -> 图多就卡
+  // 切换的那一两帧禁用过渡：否则整屏背景逐帧重绘，图多就卡
   docEl.classList.add("theming");
   docEl.dataset.theme = dark ? "dark" : "light";
+  docEl.style.colorScheme = dark ? "dark" : "light";
   docEl.dataset.mode = mode;
   themeMeta?.setAttribute("content", dark ? "#000000" : "#f1f3f5");
   let label = { auto: "跟随系统", light: "浅色", dark: "深色" }[mode];
@@ -1712,7 +1719,9 @@ function applyTheme(mode) {
 }
 function setThemeMode(mode) {
   themeMode = mode;
-  localStorage.setItem("theme", mode);
+  try {
+    localStorage.setItem("theme", mode);
+  } catch (e) {}
   applyTheme(mode);
   showToolbar();
 }

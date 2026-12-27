@@ -15,6 +15,7 @@
             (t === "auto" &&
               !matchMedia("(prefers-color-scheme: light)").matches);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
           document.documentElement.dataset.mode =
             t === "light" || t === "dark" ? t : "auto";
           document
@@ -204,8 +205,8 @@
       </label>
       <label class="field">
         <span>边框</span>
-        <input type="range" id="imgborderinput" min="0" max="5" value="0" />
-        <b id="imgborder">0</b>
+        <input type="range" id="imgborderinput" min="0" max="5" value="1" />
+        <b id="imgborder">1</b>
       </label>
 
       <div class="group">布局</div>

@@ -28,6 +28,8 @@
     --surface-press: color-mix(in oklab, var(--gray-0) 24%, transparent);
     --stroke-1: color-mix(in oklab, var(--gray-0) 16%, transparent);
     --stroke-2: color-mix(in oklab, var(--gray-0) 34%, transparent);
+    /* 控件边框单独一档：装饰描边保持克制，输入框/分段按钮要能看出边界 */
+    --control-stroke: color-mix(in oklab, var(--gray-0) 38%, transparent);
     --panel-bg: var(--gray-11);
     --popover-bg: var(--gray-10);
     --scrim: color-mix(in oklab, var(--gray-12) 90%, transparent);
@@ -35,18 +37,13 @@
     /* 选中 / 反白：深浅主题方向相反，组件只管引用 */
     --active-bg: var(--gray-0);
     --active-fg: var(--gray-12);
-    --img-stroke: white;
+    --img-stroke: color-mix(in oklab, var(--gray-0) 16%, transparent);
 
     /* 强调与焦点 */
     --accent: var(--blue-6);
-    --accent-soft: color-mix(in oklab, var(--blue-6) 18%, transparent);
-    --focus-ring: 0 0 0 3px color-mix(in oklab, var(--blue-6) 36%, transparent);
+    --accent-text: var(--blue-5);
+    --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
 
-    /* 阴影强度：Open Props 默认按浅色主题给 1%，这里锁定深色档。
-       注意这两个不是"没人用"的令牌，而是 Open Props 计算 --shadow-1..6 的输入，
-       删掉会让下面用到的 --shadow-3/--shadow-5 退回默认强度。 */
-    --shadow-color: 220 40% 2%;
-    --shadow-strength: 25%;
   }
 
   /* 浅色主题 */
@@ -56,30 +53,47 @@
     --bg: var(--gray-1);
     --text-1: var(--gray-12);
     --text-2: color-mix(in oklab, var(--gray-12) 76%, transparent);
-    --text-3: color-mix(in oklab, var(--gray-12) 54%, transparent);
+    --text-3: color-mix(in oklab, var(--gray-12) 60%, transparent);
 
     --surface-1: color-mix(in oklab, var(--gray-12) 6%, transparent);
     --surface-hover: color-mix(in oklab, var(--gray-12) 10%, transparent);
     --surface-press: color-mix(in oklab, var(--gray-12) 16%, transparent);
     --stroke-1: color-mix(in oklab, var(--gray-12) 14%, transparent);
     --stroke-2: color-mix(in oklab, var(--gray-12) 30%, transparent);
+    --control-stroke: color-mix(in oklab, var(--gray-12) 45%, transparent);
     --panel-bg: var(--gray-0);
     --popover-bg: var(--gray-0);
-    --scrim: color-mix(in oklab, var(--gray-1) 92%, transparent);
+    /* 灯箱遮罩不分主题都用深底：看照片时亮底会缩瞳，浅色按钮压上去也清楚 */
+    --scrim: color-mix(in oklab, var(--gray-12) 92%, transparent);
 
     --active-bg: var(--gray-12);
     --active-fg: var(--gray-0);
-    --img-stroke: color-mix(in oklab, var(--gray-12) 16%, transparent);
+    --img-stroke: color-mix(in oklab, var(--gray-12) 20%, transparent);
 
-    --accent-soft: color-mix(in oklab, var(--blue-6) 14%, transparent);
+    --accent: var(--blue-7);
+    --accent-text: var(--blue-8);
+    --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
 
-    /* 浅色主题用 Open Props 原本的浅色阴影档 */
-    --shadow-color: 220 3% 15%;
-    --shadow-strength: 1%;
   }
 
   /* 与主题无关的尺度 */
   :root {
+    /* 字阶：Open Props 的 --font-size-0 只有 0.75rem（12px），而界面里绝大多数
+       文字（按钮、设置项、目录树、菜单、说明）都挂在它上面，读起来明显偏小。
+       这里按「界面正文」而不是「脚注」重新定档，组件只从语义变量取字号：
+         --font-size-0  14px  次要文字、按钮、设置项、菜单、目录树
+         --text-body    15px  帮助卡片正文、需要连续阅读的段落
+         --text-title   17px  面板标题
+       12px 只留给快捷键徽标和分组小标题这类非阅读文字。 */
+    /* 注意：不能在这里覆写 --font-size-0。open-props 的定义没有进 @layer，
+       按层叠规则会压过 @layer tokens 里的同名声明；所以另起语义名。 */
+    --text-sm: 0.875rem;
+    --text-body: 0.9375rem;
+    --text-title: 1.0625rem;
+    --text-xs: 0.75rem;
+    /* 画面四边留白：图片墙不贴浏览器边缘 */
+    --page-pad: 16px;
+
     /* Open Props 只给动画内联时长，这里补三档过渡时长 */
     --dur-1: 0.12s;
     --dur-2: 0.2s;
@@ -90,7 +104,8 @@
     /* 目录树的文件夹图标，同样交给 currentColor 上色 */
     --folder-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.4 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
 
-    /* 圆角与层级：所有控件统一 12px，面板与弹层 16px，不再用胶囊形 */
+    /* 圆角与层级：面板与弹层 16px，工具栏按钮 12px，嵌在面板里的控件/菜单项 8px
+       （16 − 8 内边距的同心圆角），不再用胶囊形 */
     --radius-s: 8px;
     --radius-chip: 12px;
     --radius-card: 16px;
@@ -103,7 +118,7 @@
     --colgap: 0px;
     --rowgap: 0px;
     --imgradius: 0px;
-    --imgborder: 0px;
+    --imgborder: 1px;
   }
 
   /* 高对比度偏好：描边与次要文字再加硬 */
@@ -112,12 +127,14 @@
       --text-2: color-mix(in oklab, var(--gray-0) 90%, transparent);
       --text-3: color-mix(in oklab, var(--gray-0) 72%, transparent);
       --stroke-1: color-mix(in oklab, var(--gray-0) 40%, transparent);
+      --control-stroke: color-mix(in oklab, var(--gray-0) 60%, transparent);
       --panel-bg: color-mix(in oklab, var(--gray-11) 98%, transparent);
     }
     :root[data-theme="light"] {
       --text-2: color-mix(in oklab, var(--gray-12) 88%, transparent);
       --text-3: color-mix(in oklab, var(--gray-12) 70%, transparent);
       --stroke-1: color-mix(in oklab, var(--gray-12) 38%, transparent);
+      --control-stroke: color-mix(in oklab, var(--gray-12) 60%, transparent);
       --panel-bg: color-mix(in oklab, var(--gray-0) 99%, transparent);
     }
   }
@@ -135,6 +152,18 @@
       --surface-1: var(--gray-2);
     }
   }
+}
+
+/* Open Props 在未分层的 :root（以及 prefers-color-scheme: dark 媒体查询）里定义了
+   --shadow-color / --shadow-strength，按层叠规则会压过 @layer tokens 里的同名声明，
+   浅色主题就会吃到深色的重阴影。所以这两个必须写在层外，按 data-theme 覆盖。 */
+:root {
+  --shadow-color: 220 40% 2%;
+  --shadow-strength: 25%;
+}
+:root[data-theme="light"] {
+  --shadow-color: 220 3% 15%;
+  --shadow-strength: 1%;
 }
 
 @layer reset {
