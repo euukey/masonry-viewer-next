@@ -22,14 +22,14 @@
     --text-2: color-mix(in oklab, var(--gray-0) 78%, transparent);
     --text-3: color-mix(in oklab, var(--gray-0) 56%, transparent);
 
-    /* 表面与描边：面板不透明度提到 92%，亮照片上图标也压得住 */
+    /* 表面与描边：面板用纯色，不靠毛玻璃也能压住亮照片 */
     --surface-1: color-mix(in oklab, var(--gray-9) 72%, transparent);
     --surface-hover: color-mix(in oklab, var(--gray-0) 15%, transparent);
     --surface-press: color-mix(in oklab, var(--gray-0) 24%, transparent);
     --stroke-1: color-mix(in oklab, var(--gray-0) 16%, transparent);
     --stroke-2: color-mix(in oklab, var(--gray-0) 34%, transparent);
-    --panel-bg: color-mix(in oklab, var(--gray-11) 92%, transparent);
-    --popover-bg: color-mix(in oklab, var(--gray-10) 97%, transparent);
+    --panel-bg: var(--gray-11);
+    --popover-bg: var(--gray-10);
     --scrim: color-mix(in oklab, var(--gray-12) 90%, transparent);
 
     /* 选中 / 反白：深浅主题方向相反，组件只管引用 */
@@ -63,8 +63,8 @@
     --surface-press: color-mix(in oklab, var(--gray-12) 16%, transparent);
     --stroke-1: color-mix(in oklab, var(--gray-12) 14%, transparent);
     --stroke-2: color-mix(in oklab, var(--gray-12) 30%, transparent);
-    --panel-bg: color-mix(in oklab, var(--gray-0) 92%, transparent);
-    --popover-bg: color-mix(in oklab, var(--gray-0) 98%, transparent);
+    --panel-bg: var(--gray-0);
+    --popover-bg: var(--gray-0);
     --scrim: color-mix(in oklab, var(--gray-1) 92%, transparent);
 
     --active-bg: var(--gray-12);
@@ -80,11 +80,6 @@
 
   /* 与主题无关的尺度 */
   :root {
-    /* Open Props 没有模糊令牌，补三条玻璃材质（本项目唯一的自造原子） */
-    --blur-soft: blur(10px) saturate(150%);
-    --blur-card: blur(18px) saturate(165%);
-    --blur-panel: blur(26px) saturate(180%);
-
     /* Open Props 只给动画内联时长，这里补三档过渡时长 */
     --dur-1: 0.12s;
     --dur-2: 0.2s;
@@ -92,10 +87,13 @@
 
     /* 对勾图标的矢量遮罩（下拉/右键菜单的选中项用，尺寸和颜色都由样式控制） */
     --check-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+    /* 目录树的文件夹图标，同样交给 currentColor 上色 */
+    --folder-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.5.7L11.4 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
 
-    /* 圆角与层级（引用 Open Props 的档位） */
-    --radius-chip: 10px; /* Open Props 档位是 2 / 5 / 16 / 32px，小控件补 10px */
-    --radius-card: var(--radius-4);
+    /* 圆角与层级：所有控件统一 12px，面板与弹层 16px，不再用胶囊形 */
+    --radius-s: 8px;
+    --radius-chip: 12px;
+    --radius-card: 16px;
     --z-panel: var(--layer-2);
     --z-toolbar: var(--layer-3);
     --z-help: var(--layer-4);

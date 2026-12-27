@@ -1,6 +1,7 @@
 /* ============================================================================
-   组件样式：只引用令牌（open-props.min.css 的原子 + tokens.css 的语义层），
-   不出现魔法数字。层级顺序在 tokens.css 里声明：tokens < reset < components。
+   组件样式：只引用令牌（open-props.min.css 的原子 + tokens.css 的语义层）。
+   视觉原则：图片是主角，界面退到后面；纯色、细线框、克制的圆角。
+   阴影只留给浮在内容之上的菜单 / 弹窗 / 灯箱按钮。
    ============================================================================ */
 
 @layer components {
@@ -17,7 +18,6 @@
     -webkit-font-smoothing: antialiased;
     /* 顶部/底部跳转、跳文件夹这类程序化滚动走平滑，滚轮不受影响 */
     scroll-behavior: smooth;
-    /* 刻意不给背景色加过渡：切主题时整屏逐帧重绘会让毛玻璃面板反复重算模糊，图多就卡 */
   }
   @media (prefers-reduced-motion: reduce) {
     body {
@@ -30,6 +30,8 @@
   :root.theming *::after {
     transition: none !important;
   }
+
+  /* ---------- 首屏：只留一个主操作 ---------- */
   #hint {
     position: fixed;
     inset: 0;
@@ -38,81 +40,78 @@
     padding: var(--size-px-6);
     color: var(--text-2);
     outline: 1px dashed var(--stroke-1);
-    outline-offset: calc(-1 * var(--size-px-5));
+    outline-offset: calc(-1 * var(--size-px-4));
     border-radius: var(--radius-card);
     cursor: pointer;
     transition: color var(--dur-2) var(--ease-2),
-      outline-color var(--dur-2) var(--ease-2),
-      background-color var(--dur-2) var(--ease-2);
+      outline-color var(--dur-2) var(--ease-2);
   }
   #hint:hover {
     color: var(--text-1);
     outline-color: var(--stroke-2);
-    background-color: color-mix(in oklab, var(--surface-1) 45%, transparent);
   }
-  /* ---------- 首屏落地页（还没打开文件夹时） ---------- */
   .home {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--size-px-2);
-    max-width: 520px;
+    max-width: 420px;
     text-align: center;
   }
   .home-logo {
-    width: 64px;
-    height: 64px;
-    border-radius: var(--radius-3);
-    box-shadow: var(--shadow-3);
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-chip);
     user-select: none;
   }
   .home-title {
-    margin: 0;
+    margin: var(--size-px-2) 0 0;
     font-size: var(--font-size-4);
     font-weight: var(--font-weight-7);
+    letter-spacing: -0.01em;
     color: var(--text-1);
   }
   .home-sub {
     margin: 0;
     font-size: var(--font-size-0);
-    color: var(--text-2);
-  }
-  .home-tip {
-    margin: 0;
-    font-size: var(--font-size-0);
     color: var(--text-3);
-    text-wrap: balance;
   }
   .home-actions {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--size-px-2);
-    margin-top: var(--size-px-1);
+    margin-top: var(--size-px-4);
+    min-width: 184px;
   }
   .homebtn {
-    height: 38px;
-    padding: 0 var(--size-px-5);
-    font-size: var(--font-size-1);
+    height: 36px;
+    padding: 0 var(--size-px-4);
+    font-size: var(--font-size-0);
     font-weight: var(--font-weight-5);
-    border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
-    background-color: var(--surface-1);
-    color: var(--text-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-chip);
+    background-color: transparent;
+    color: var(--text-2);
     cursor: pointer;
     transition: background-color var(--dur-2) var(--ease-2),
-      border-color var(--dur-2) var(--ease-2), scale var(--dur-1) var(--ease-2);
+      color var(--dur-2) var(--ease-2), scale var(--dur-1) var(--ease-2);
   }
   .homebtn:hover {
     background-color: var(--surface-hover);
-    border-color: var(--stroke-2);
+    color: var(--text-1);
   }
   .homebtn:active {
-    scale: 0.97;
+    scale: 0.98;
   }
   .homebtn.primary {
+    height: 44px;
+    font-size: var(--font-size-1);
     background-color: var(--active-bg);
-    border-color: transparent;
+    color: var(--active-fg);
+  }
+  .homebtn.primary:hover {
+    background-color: color-mix(in oklab, var(--active-bg) 86%, var(--bg));
     color: var(--active-fg);
   }
   .homebtn[disabled] {
@@ -123,7 +122,7 @@
     margin: 0;
     padding: var(--size-px-2) var(--size-px-3);
     border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-chip);
+    border-radius: var(--radius-s);
     background-color: var(--surface-1);
     font-size: var(--font-size-0);
     color: var(--text-2);
@@ -139,15 +138,13 @@
     top: 0;
     right: var(--size-px-3);
     box-sizing: border-box;
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     place-items: center;
     pointer-events: none;
     border: 1px solid var(--stroke-1);
-    background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-card);
-    border-radius: var(--radius-round);
-    box-shadow: var(--shadow-3);
+    background-color: var(--popover-bg);
+    border-radius: var(--radius-chip);
     font-size: var(--font-size-0);
     font-variant-numeric: tabular-nums;
     animation: scrollmove linear;
@@ -193,6 +190,7 @@
     min-width: 0; /* 同上：横向等高的每一格也由 flex 尺寸决定，不被原图撑开 */
   }
   .wrap > img {
+    display: block;
     width: 100%;
     height: auto;
     border: solid var(--img-stroke);
@@ -232,17 +230,13 @@
     line-height: var(--font-lineheight-3);
     text-align: left;
     color: var(--text-1);
-    /* 不透明底：压在亮照片上也读得清（半透明会让文字发糊） */
+    /* 不透明底：压在亮照片上也读得清 */
     background-color: var(--popover-bg);
-    /* 只有下沿需要跟图片内圆角对齐（左右与照片边缘齐平，上沿是条直边，
-       圆起来会像浮空胶囊，很怪） */
     border-radius: 0 0
       max(0px, calc(var(--imgradius) - var(--imgborder)))
       max(0px, calc(var(--imgradius) - var(--imgborder)));
     visibility: hidden;
   }
-  /* 详情排版：一行「尺寸 · 体积 · 时间」，一行文件名（更大更粗），必要时再加一行目录；
-     每行都单行省略，不会把图片糊住一大片 */
   .info > div {
     overflow: hidden;
     white-space: nowrap;
@@ -262,8 +256,6 @@
     font-size: var(--font-size-0);
     color: color-mix(in oklab, var(--text-1) 68%, transparent);
   }
-  /* 目录标记：随机/日期排序下图片顺序与目录不再连续，靠这个小标签说明
-     「从这张图开始换目录了」。以前这个元素既没有文字也没有样式，等于不可见 */
   .wrap > .mark {
     position: absolute;
     top: var(--size-px-3);
@@ -272,12 +264,12 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    padding: 0 var(--size-px-3);
+    padding: 2px var(--size-px-2);
     font-size: var(--font-size-0);
     line-height: var(--font-lineheight-3);
     color: var(--text-1);
     background-color: var(--popover-bg);
-    border-radius: var(--radius-2);
+    border-radius: var(--radius-s);
     pointer-events: none;
   }
   .wrap > .mark:empty {
@@ -312,28 +304,27 @@
   .floatbtn {
     position: fixed;
     z-index: var(--z-panel);
-    width: var(--size-px-8);
-    height: var(--size-px-8);
+    width: 48px;
+    height: 48px;
     display: grid;
     place-items: center;
     padding: 0;
     border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
-    background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-card);
+    border-radius: var(--radius-chip);
+    background-color: var(--popover-bg);
     color: var(--text-1);
     box-shadow: var(--shadow-5);
     cursor: pointer;
-    opacity: 0.55;
+    opacity: 0.6;
     transition: opacity var(--dur-2) var(--ease-2),
       background-color var(--dur-2) var(--ease-2), scale var(--dur-1) var(--ease-2);
   }
   .floatbtn:hover {
     opacity: 1;
-    background-color: var(--popover-bg);
+    background-color: var(--panel-bg);
   }
   .floatbtn:active {
-    scale: 0.94;
+    scale: 0.96;
   }
   .floatbtn svg {
     width: var(--size-px-5);
@@ -350,23 +341,21 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--size-px-2);
+    gap: var(--size-px-1);
+    width: max-content;
     max-width: min(calc(100vw - 2 * var(--size-px-4)), 1200px);
-    padding: var(--size-px-2) var(--size-px-3);
+    padding: var(--size-px-1) var(--size-px-2);
     border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-3);
+    border-radius: var(--radius-card);
     background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-card);
-    box-shadow: var(--shadow-3);
     opacity: 0;
     translate: -50% calc(-1 * var(--size-px-3));
     pointer-events: none;
     transition: opacity var(--dur-2) var(--ease-2),
       translate var(--dur-3) var(--ease-spring-2);
   }
-  /* 默认 0.94，鼠标悬停时变为实心，浏览时存在感更弱 */
   #toolbar.show {
-    opacity: 0.94;
+    opacity: 0.96;
     translate: -50% 0;
     pointer-events: auto;
   }
@@ -392,8 +381,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--size-px-2);
-    height: 34px;
+    gap: var(--size-px-1);
+    height: 32px;
     border: 1px solid transparent;
     border-radius: var(--radius-chip);
     background-color: transparent;
@@ -407,10 +396,10 @@
       scale var(--dur-1) var(--ease-2);
   }
   .tbtn {
-    padding: 0 var(--size-px-3);
+    padding: 0 var(--size-px-2);
   }
   .iconbtn {
-    width: 34px;
+    width: 32px;
     padding: 0;
   }
   .tbtn:hover,
@@ -428,18 +417,15 @@
   #toolbar svg,
   .panelhead svg,
   #treehead svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
-  /* 主题：顶栏三格切换（跟随系统 / 浅色 / 深色），当前项高亮 */
+  /* 主题三格：无外框，当前项反白 */
   #thememodes {
     display: flex;
     flex: none;
     gap: 2px;
-    padding: 2px;
-    border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-chip);
-    background-color: var(--surface-1);
+    padding: 0;
   }
   #thememodes > button {
     display: grid;
@@ -449,7 +435,7 @@
     height: 28px;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-s);
     background-color: transparent;
     color: var(--text-2);
     cursor: pointer;
@@ -473,11 +459,13 @@
     fill: currentColor;
     stroke: none;
   }
+  /* 工具栏里的分隔不画线，只留一段空隙，靠疏密分组 */
   #toolbar .sep {
-    width: 1px;
-    height: 18px;
+    flex: none;
+    width: var(--size-px-1);
+    height: 1px;
     margin: 0;
-    background-color: var(--stroke-1);
+    background-color: transparent;
   }
   /* 排序 / 顺序：原生 select 的弹层是浏览器画的、改不了圆角，
      所以隐藏原生控件，用和右键菜单同一套外观的下拉按钮代替 */
@@ -486,8 +474,8 @@
   }
   .selbtn {
     justify-content: space-between;
-    min-width: 104px;
-    padding: 0 var(--size-px-3) 0 var(--size-px-4);
+    min-width: 96px;
+    padding: 0 var(--size-px-2) 0 var(--size-px-3);
   }
   .selbtn .caret {
     flex: none;
@@ -503,12 +491,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-width: 76px;
-    padding: 0 var(--size-px-2);
+    gap: 2px;
+    min-width: 64px;
+    padding: 0 var(--size-px-1);
     font-size: var(--font-size-0);
     font-variant-numeric: tabular-nums;
-    color: var(--text-2);
+    color: var(--text-3);
   }
   #counter b {
     color: var(--text-1);
@@ -519,22 +507,21 @@
     opacity: 0.45;
   }
   #toolbar select {
-    height: 34px;
+    height: 30px;
     border-radius: var(--radius-chip);
   }
 
   /* ---------- 目录树 ---------- */
   #treebar {
     position: fixed;
-    top: 68px;
+    top: 60px;
     left: 0;
     z-index: var(--z-panel);
     border-right: 1px solid var(--stroke-1);
     border-bottom: 1px solid var(--stroke-1);
     border-radius: 0 var(--radius-card) var(--radius-card) 0;
     background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-panel);
-    box-shadow: var(--shadow-5);
+    height: calc(100dvh - 60px);
     display: none;
   }
   #treebar.show {
@@ -549,27 +536,20 @@
     display: flex;
     align-items: center;
     gap: var(--size-px-3);
-    height: 52px;
-    padding: 0 var(--size-px-3) 0 var(--size-px-4);
-    border-bottom: 1px solid var(--stroke-1);
-  }
-  #treehead .sub {
-    flex: 1;
-    font-size: var(--font-size-0);
-    color: var(--text-3);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: 48px;
+    padding: 0 var(--size-px-2) 0 var(--size-px-4);
   }
   #dirtree {
     position: absolute;
-    top: 52px;
+    top: 48px;
     width: calc(100% - 25px);
-    height: calc(100dvh - 120px);
+    height: calc(100% - 48px);
     direction: rtl;
     overflow-y: scroll;
     font-size: var(--font-size-0);
     line-height: var(--font-lineheight-4);
     padding-right: calc(50vw - 100%);
+    padding-bottom: var(--size-px-3);
   }
   #dirtree > ul {
     margin: 0;
@@ -583,7 +563,7 @@
   }
   #resizebar::-webkit-scrollbar {
     width: 20px;
-    height: calc(100dvh - 68px);
+    height: calc(100dvh - 60px);
   }
   #resizebar::-webkit-resizer {
     background-color: var(--text-1);
@@ -601,12 +581,25 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    list-style: "📁" inside;
-    padding: 2px var(--size-px-2);
-    border-radius: var(--radius-round);
+    list-style: none;
+    padding: 3px var(--size-px-2) 3px 28px;
+    border-radius: var(--radius-s);
     cursor: pointer;
     transition: background-color var(--dur-2) var(--ease-2),
       color var(--dur-2) var(--ease-2), opacity var(--dur-2) var(--ease-2);
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    translate: 0 -50%;
+    background-color: currentColor;
+    -webkit-mask: var(--folder-mask) center / contain no-repeat;
+    mask: var(--folder-mask) center / contain no-repeat;
+    opacity: 0.55;
   }
   li:hover {
     width: fit-content;
@@ -620,28 +613,26 @@
     opacity: 0.78;
   }
 
-  /* ---------- 设置抽屉：分组 + 对齐的字段行 ---------- */
+  /* ---------- 设置抽屉：靠间距分组，不用分隔线 ---------- */
   #sidebar {
     position: fixed;
-    top: 68px;
-    left: -420px;
+    top: 60px;
+    left: -372px;
     box-sizing: border-box;
-    width: 356px;
-    max-width: calc(100vw - 40px);
-    max-height: calc(100dvh - 80px);
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 72px);
     overflow-y: auto;
     overscroll-behavior: contain;
     z-index: var(--z-panel);
     display: flex;
     flex-direction: column;
     gap: var(--size-px-1);
-    padding: var(--size-px-4) var(--size-px-4) var(--size-px-5);
+    padding: var(--size-px-4) var(--size-px-4) var(--size-px-6);
     border: 1px solid var(--stroke-1);
     border-left: none;
     border-radius: 0 var(--radius-card) var(--radius-card) 0;
     background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-panel);
-    box-shadow: var(--shadow-5);
     transition: left var(--dur-3) var(--ease-out-3);
   }
   #sidebar.show {
@@ -650,52 +641,41 @@
   .panelhead {
     display: flex;
     align-items: center;
-    gap: var(--size-px-3);
-    min-height: 36px;
-    margin-bottom: var(--size-px-2);
+    gap: var(--size-px-2);
+    min-height: 32px;
+    margin-bottom: var(--size-px-1);
   }
   .title {
-    font-size: var(--font-size-2);
+    font-size: 15px;
     font-weight: var(--font-weight-6);
   }
-  .panelhead .sub {
-    flex: 1;
-    font-size: var(--font-size-0);
-    color: var(--text-3);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  /* 头部没有 .sub 时（例如帮助卡片），关闭按钮也要靠右 */
-  .panelhead > .iconbtn {
+  .panelhead > .iconbtn,
+  #treehead > .iconbtn {
     margin-left: auto;
   }
-  /* 分组小标题 */
+  /* 分组标题：只用留白和小号灰字建立层级 */
   .group {
-    margin-top: var(--size-px-3);
-    padding-top: var(--size-px-2);
-    border-top: 1px solid var(--stroke-1);
-    font-size: var(--font-size-0);
+    margin-top: 22px;
+    font-size: 11px;
     font-weight: var(--font-weight-6);
     color: var(--text-3);
-    letter-spacing: var(--font-letterspacing-2);
+    letter-spacing: 0.08em;
   }
   #sidebar > .group:first-of-type {
     margin-top: var(--size-px-1);
-    padding-top: 0;
-    border-top: none;
   }
   /* 一行一个设置：标签 / 控件 / 数值 */
   .field {
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr) 34px;
+    grid-template-columns: 62px minmax(0, 1fr) 32px;
     align-items: center;
-    gap: var(--size-px-3);
-    min-height: 30px;
+    gap: 10px;
+    min-height: 32px;
     font-size: var(--font-size-0);
     color: var(--text-2);
   }
   .field.wide {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 62px minmax(0, 1fr);
   }
   .field > span {
     overflow: hidden;
@@ -713,7 +693,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--size-px-2);
+    gap: 6px;
     color: var(--text-3);
   }
   .field .pair em {
@@ -727,7 +707,7 @@
     justify-self: stretch;
     margin: 0;
   }
-  /* 分段按钮组 */
+  /* 分段按钮组：无边框，靠底色与反白区分状态 */
   .seg {
     display: flex;
     flex-wrap: wrap;
@@ -735,40 +715,35 @@
   }
   .seg > button {
     flex: 1 1 auto;
-    height: 28px;
-    padding: 0 var(--size-px-3);
+    height: 30px;
+    padding: 0 10px;
     font-size: var(--font-size-0);
     font-weight: var(--font-weight-5);
     white-space: nowrap;
-    border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
     background-color: var(--surface-1);
     color: var(--text-1);
     cursor: pointer;
     transition: background-color var(--dur-2) var(--ease-2),
-      border-color var(--dur-2) var(--ease-2), color var(--dur-2) var(--ease-2),
-      scale var(--dur-1) var(--ease-2);
+      color var(--dur-2) var(--ease-2), scale var(--dur-1) var(--ease-2);
   }
   .seg > button:hover {
     background-color: var(--surface-hover);
-    border-color: var(--stroke-2);
   }
   .seg > button:active {
     scale: 0.96;
   }
   .seg > button.active {
     background-color: var(--active-bg);
-    border-color: transparent;
     color: var(--active-fg);
   }
   /* 当前无效的开关（例如没开筛选时的「反转结果」）弱化，避免点了没反应还以为是坏了 */
   .seg > button.muted {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   .note {
-    margin-top: var(--size-px-3);
-    padding-top: var(--size-px-3);
-    border-top: 1px solid var(--stroke-1);
+    margin-top: var(--size-px-2);
     font-size: var(--font-size-0);
     line-height: var(--font-lineheight-3);
     color: var(--text-3);
@@ -776,54 +751,53 @@
 
   /* ---------- 表单控件 ---------- */
   select {
-    justify-self: center;
+    justify-self: start;
     appearance: none;
-    height: 28px;
-    padding: 0 var(--size-px-5) 0 var(--size-px-3);
+    height: 30px;
+    padding: 0 var(--size-px-6) 0 var(--size-px-3);
     font-size: var(--font-size-0);
-    text-align: center;
+    text-align: left;
     color: var(--text-1);
     cursor: pointer;
-    border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
+    border: 1px solid transparent;
+    border-radius: var(--radius-chip);
     background-color: var(--surface-1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777777' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 9px center;
+    background-position: right 10px center;
     background-size: 10px 10px;
     transition: background-color var(--dur-2) var(--ease-2),
       border-color var(--dur-2) var(--ease-2);
   }
   select:hover {
     background-color: var(--surface-hover);
-    border-color: var(--stroke-2);
+    border-color: var(--stroke-1);
   }
   select option {
     background-color: var(--popover-bg);
     color: var(--text-1);
   }
   [type="text"] {
-    justify-self: center;
+    justify-self: stretch;
     width: 100%;
-    height: 28px;
-    padding: 0 var(--size-px-3);
+    height: 32px;
+    padding: 0 10px;
     outline: none;
-    text-align: center;
+    text-align: left;
     font-size: var(--font-size-0);
     color: var(--text-1);
-    border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
     background-color: var(--surface-1);
     transition: background-color var(--dur-2) var(--ease-2),
-      border-color var(--dur-2) var(--ease-2), box-shadow var(--dur-2) var(--ease-2);
+      border-color var(--dur-2) var(--ease-2);
   }
   [type="text"]:hover {
-    border-color: var(--stroke-2);
+    border-color: var(--stroke-1);
   }
   [type="text"]:focus {
     border-color: var(--accent);
     background-color: var(--accent-soft);
-    box-shadow: var(--focus-ring);
   }
   [type="range"] {
     appearance: none;
@@ -833,7 +807,7 @@
     height: 6px;
     margin: 0;
     border: none;
-    border-radius: var(--radius-round);
+    border-radius: 3px;
     background-color: var(--surface-press);
     accent-color: var(--accent);
     cursor: pointer;
@@ -845,27 +819,26 @@
   [type="range"]::-webkit-slider-thumb {
     appearance: none;
     -webkit-appearance: none;
-    width: var(--size-px-3);
-    height: var(--size-px-3);
+    width: 12px;
+    height: 12px;
     border: none;
-    border-radius: var(--radius-round);
+    border-radius: 50%;
     background-color: var(--text-1);
-    box-shadow: var(--shadow-2);
     transition: scale var(--dur-2) var(--ease-2);
   }
   [type="range"]::-webkit-slider-thumb:hover {
-    scale: 1.18;
+    scale: 1.15;
   }
   [type="range"]::-moz-range-thumb {
-    width: var(--size-px-3);
-    height: var(--size-px-3);
+    width: 12px;
+    height: 12px;
     border: none;
-    border-radius: var(--radius-round);
+    border-radius: 50%;
     background-color: var(--text-1);
   }
   [type="range"]::-moz-range-track {
     height: 6px;
-    border-radius: var(--radius-round);
+    border-radius: 3px;
     background: transparent;
   }
 
@@ -875,12 +848,10 @@
     left: 50%;
     bottom: var(--size-px-3);
     z-index: var(--z-panel);
-    padding: var(--size-px-1) var(--size-px-3);
+    padding: 4px 12px;
     border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-round);
-    background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-card);
-    box-shadow: var(--shadow-3);
+    border-radius: var(--radius-chip);
+    background-color: var(--popover-bg);
     font-size: var(--font-size-0);
     font-variant-numeric: tabular-nums;
     color: var(--text-2);
@@ -892,7 +863,7 @@
       translate var(--dur-3) var(--ease-out-3);
   }
   #loadbar.show {
-    opacity: 0.92;
+    opacity: 1;
     translate: -50% 0;
   }
 
@@ -903,14 +874,13 @@
     z-index: var(--z-help);
     display: none;
     place-items: center;
-    background-color: color-mix(in oklab, var(--bg) 74%, transparent);
-    backdrop-filter: var(--blur-soft);
+    background-color: color-mix(in oklab, var(--bg) 78%, transparent);
   }
   #help.show {
     display: grid;
   }
   #help .card {
-    width: min(560px, calc(100vw - var(--size-px-9)));
+    width: min(540px, calc(100vw - 2 * var(--size-px-4)));
     max-height: 84dvh;
     overflow: auto;
     padding: var(--size-px-5);
@@ -921,14 +891,13 @@
   }
   .kblist {
     display: grid;
-    gap: var(--size-px-1);
+    gap: 0;
   }
   .kblist > div {
     display: flex;
     align-items: center;
     gap: var(--size-px-2);
-    padding: var(--size-px-2) 0;
-    border-bottom: 1px solid var(--stroke-1);
+    padding: 7px 0;
     font-size: var(--font-size-0);
   }
   .kblist > div > span {
@@ -938,23 +907,20 @@
   kbd {
     font-family: var(--font-mono);
     font-size: 11px;
-    padding: 2px var(--size-px-2);
+    padding: 2px 6px;
     border: 1px solid var(--stroke-1);
     border-radius: 6px;
     background-color: var(--surface-1);
     color: var(--text-1);
   }
   .kbtip {
-    margin-top: var(--size-px-3);
+    margin-top: var(--size-px-4);
     font-size: var(--font-size-0);
     line-height: var(--font-lineheight-3);
     color: var(--text-3);
   }
-  /* 帮助底部的项目主页（href 留空时只是一行灰字，补上 href 才变成链接） */
   .kbhome {
     margin-top: var(--size-px-4);
-    padding-top: var(--size-px-3);
-    border-top: 1px solid var(--stroke-1);
     font-size: var(--font-size-0);
     color: var(--text-3);
   }
@@ -975,16 +941,13 @@
     position: fixed;
     z-index: var(--z-menu);
     display: none;
-    min-width: 208px;
-    padding: var(--size-px-3);
+    min-width: 210px;
+    padding: var(--size-px-2);
     border: 1px solid var(--stroke-1);
-    border-radius: var(--radius-3);
-    background-color: var(--panel-bg);
-    backdrop-filter: var(--blur-card);
+    border-radius: var(--radius-card);
+    background-color: var(--popover-bg);
     box-shadow: var(--shadow-5);
   }
-  /* 显示时用纵向 flex：行与行之间留 2px 缝，
-     否则相邻的「选中」和「鼠标划过」两块圆角背景会连成一片 */
   #ctxmenu.show {
     display: flex;
     flex-direction: column;
@@ -996,9 +959,9 @@
     gap: var(--size-px-2);
     width: 100%;
     height: 32px;
-    padding: 0 var(--size-px-3);
+    padding: 0 10px;
     border: none;
-    border-radius: var(--radius-chip);
+    border-radius: var(--radius-s);
     background-color: transparent;
     color: var(--text-1);
     font-size: var(--font-size-0);
@@ -1043,7 +1006,7 @@
     top: 0;
   }
   to {
-    top: calc(100dvh - 46px);
+    top: calc(100dvh - 44px);
   }
 }
 
