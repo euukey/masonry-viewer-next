@@ -886,7 +886,7 @@
   }
   #help .card {
     width: min(620px, calc(100vw - 2 * var(--size-px-4)));
-    max-height: 86dvh;
+    max-height: 90dvh;
     overflow: auto;
     padding: var(--size-px-6) var(--size-px-6) var(--size-px-5);
     border: 1px solid var(--stroke-1);
@@ -903,7 +903,7 @@
     align-items: center;
     gap: var(--size-px-2);
     min-height: 40px;
-    padding: 9px 0;
+    padding: 8px 0;
     font-size: var(--text-body);
     line-height: 1.55;
   }
